@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUNTER QR SCANNER</title>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+      background: #111;
+      color: white;
+    }
+    button {
+      padding: 15px 25px;
+      font-size: 17px;
+      margin: 15px;
+    }
+    #qr-reader {
+      width: 100%;
+      max-width: 400px;
+      margin: 20px auto;
+    }
+    #result {
+      overflow-wrap: anywhere;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>HUNTER QR SCANNER</h2>
+  <p>会員証のQRコードを読み取ります。</p>
+
+  <button id="startButton">カメラを起動</button>
+  <div id="qr-reader"></div>
+  <p id="result">カメラ起動待ち</p>
+
+  <script>
+    let scanner = null;
+    let scanning = false;
+
+    document.getElementById('startButton')
+      .addEventListener('click', async function() {
+        const result = document.getElementById('result');
+        this.disabled = true;
+
+        try {
+          if (!scanner) {
+            scanner = new Html5Qrcode('qr-reader');
+          }
+
+          scanning = true;
+
+          await scanner.start(
+            { facingMode: 'environment' },
+            {
+              fps: 10,
+              qrbox: { width: 250, height: 250 }
+            },
+            async function(decodedText) {
+              if (!scanning) return;
+              scanning = false;
+
+              result.textContent =
+                '読み取り成功：' + decodedText;
+
+              await scanner.stop();
+              document.getElementById('startButton').disabled = false;
+            },
+            function() {}
+          );
+
+          result.textContent =
+            'カメラにQRコードをかざしてください。';
+
+        } catch (error) {
+          scanning = false;
+          this.disabled = false;
+          result.textContent =
+            'カメラ起動エラー：' + error;
+        }
+      });
+  </script>
+
+</body>
+</html>
