@@ -66,10 +66,30 @@
               scanning = false;
 
               result.textContent =
-                '読み取り成功：' + decodedText;
+  '読み取り成功：' + decodedText;
 
-              await scanner.stop();
-              document.getElementById('startButton').disabled = false;
+try {
+  await scanner.stop();
+} catch (error) {
+  console.log(error);
+}
+
+document.getElementById('startButton').disabled = false;
+
+// StaffDashboardへ会員IDを送信
+if (window.opener && !window.opener.closed) {
+  window.opener.postMessage({
+    type: 'HUNTER_QR_SCANNED',
+    memberId: decodedText.trim()
+  }, '*');
+
+  result.textContent =
+    '会員IDをStaffDashboardへ送信しました。';
+
+} else {
+  result.textContent =
+    'StaffDashboardとの接続がありません。';
+}
             },
             function() {}
           );
