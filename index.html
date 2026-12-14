@@ -76,20 +76,35 @@ try {
 
 document.getElementById('startButton').disabled = false;
 
-// StaffDashboardへ会員IDを送信
-if (window.opener && !window.opener.closed) {
-  window.opener.postMessage({
-    type: 'HUNTER_QR_SCANNED',
-    memberId: decodedText.trim()
-  }, '*');
 
-  result.textContent =
-    '会員IDをStaffDashboardへ送信しました。';
+// GASへ会員IDを返す
+const params = new URLSearchParams(window.location.search);
+const ticket = params.get('ticket');
+const callbackUrl = params.get('callback');
+const memberId = decodedText.trim();
 
-} else {
+if (!ticket || !callbackUrl) {
   result.textContent =
-    'StaffDashboardとの接続がありません。';
+    '起動情報がありません。スタッフ画面から開き直してください。';
+  return;
 }
+
+// 戻り先をApps ScriptのURLに限定
+if (!callbackUrl.startsWith(
+  'https://script.google.com/macros/s/'
+)) {
+  result.textContent = '戻り先URLを確認できません。';
+  return;
+}
+
+const returnUrl =
+  callbackUrl +
+  '?qrReturn=' + encodeURIComponent(ticket) +
+  '&memberId=' + encodeURIComponent(memberId);
+
+result.textContent = '会員情報をスタッフ画面に戻しています...';
+
+window.location.href = returnUrl;
             },
             function() {}
           );
