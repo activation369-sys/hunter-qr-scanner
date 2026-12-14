@@ -1,0 +1,1 @@
+# hunter-qr-scanner
